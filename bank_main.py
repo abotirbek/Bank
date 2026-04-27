@@ -1,5 +1,5 @@
 from user import Customer, Account, Card
-from user_db import add_customer, add_account, add_card
+from user_db import add_customer, add_account, add_card, get_card_number
 
 def fill_customer():
     passport_number = int(input('Passport number (14 digits): '))
@@ -17,7 +17,8 @@ def start_project():
     new_customer, customer_id = data[0], data[1]
     new_account = Account(new_customer, 0)
     account_id = add_account(0, customer_id)
-    card_number = int(input('Card number: '))
+    card_number = get_card_number()
+    card_number += 1
     add_card(card_number,'active',account_id)
     while True:
         choice = int(input(f"""
@@ -34,9 +35,9 @@ Choose: """))
                 amount = int(input('Amount: '))
                 new_account.fill_balance(amount, customer_id)
             case 2:
-                card_number = int(input('Card number (16 digits): '))
+                card_number = int(input('Card number: '))
                 amount = int(input('Amount: '))
-                new_account.transaction(card_number, amount)
-            case 4: print(new_account.view_account())
+                new_account.transaction(card_number, amount, account_id)
+            case 4: print(new_account.view_account(customer_id, account_id))
 
 start_project()

@@ -1,5 +1,5 @@
 # Client has money, sends or receives money, converts money
-from user_db import get_balance, fill_balance
+from user_db import change_balance, fill_balance, get_balance_full_name
 
 class Customer:
     def __init__(self, passport_number, name, last_name, date_of_birth, phone_number, password):
@@ -11,7 +11,7 @@ class Customer:
         self.__password = password
 
     def get_password(self):
-        return {self.__password}
+        return self.__password
 
 class Account:
     def __init__(self, account_owner, balance):
@@ -27,16 +27,18 @@ class Account:
         if isinstance(amount, int) and amount > 0:
             fill_balance(amount, self_id)
 
-    def transaction(self, card_number, amount):
+    def transaction(self, card_number, amount, self_id):
         if isinstance(amount, int) and amount >= 0:
-            get_balance(card_number, amount, self.id)
+            change_balance(card_number, amount, self_id)
         else:
             raise ValueError("Amount must not be non integer, negative, or zero")
 
-    def view_account(self):
+    def view_account(self, customer_id, account_id):
+        data = get_balance_full_name(customer_id, account_id)
+        name, last_name, balance = data[0], data[1], data[2]
         answer = f"""
-{self.account_owner.name} {self.account_owner.last_name}
-Total balance: {self.balance} UZS
+{name} {last_name}
+Total balance: {balance} UZS
 
 Password: {Customer.get_password(self.account_owner)}"""
         return answer

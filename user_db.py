@@ -40,7 +40,7 @@ def add_card(card_number, status, account_id):
         cursor.close()
         connection.close()
 
-def get_balance(card_number, amount, user_id):
+def change_balance(card_number, amount, user_id):
     connection = get_connection()
     cursor = connection.cursor()
     cursor.execute('''
@@ -68,3 +68,23 @@ def fill_balance(amount, user_id):
     connection.commit()
     connection.close()
     cursor.close()
+
+def get_card_number():
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute('''select card_number from card order by id desc''')
+    data = cursor.fetchone()
+    cursor.close()
+    connection.close()
+    return data[0]
+
+
+def get_balance_full_name(customer_id, account_id):
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute('''
+    select c.name, c.last_name, a.balance from customer c
+    inner join account a on c.id = a.customer_id where c.id = %s and a.id = %s''',
+                   (customer_id, account_id))
+    data = cursor.fetchall()[0]
+    return data[0],data[1],data[2]
