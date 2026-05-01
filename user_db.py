@@ -41,21 +41,25 @@ def add_card(card_number, status, account_id):
         connection.close()
 
 def change_balance(card_number, amount, user_id):
-    connection = get_connection()
-    cursor = connection.cursor()
-    cursor.execute('''
-    update account
-    set balance = balance - %s
-    where id = %s
-    ''', (amount, user_id))
-    cursor.execute('''
-    update account a
-    set balance = balance + %s
-    from card c
-    where c.account_id = a.id and card_number = %s''',(amount, card_number))
-    connection.commit()
-    connection.close()
-    cursor.close()
+    try:
+        connection = get_connection()
+        cursor = connection.cursor()
+        cursor.execute('''
+        update account
+        set balance = balance - %s
+        where id = %s
+        ''', (amount, user_id))
+        cursor.execute('''
+        update account a
+        set balance = balance + %s
+        from card c
+        where c.account_id = a.id and card_number = %s returning a.id''',(amount, card_number))
+        connection.commit()
+        data = cursor.fetchone()
+        return data[0]
+    finally:
+        connection.close()
+        cursor.close()
 
 def fill_balance(amount, user_id):
     connection = get_connection()
@@ -88,3 +92,26 @@ def get_balance_full_name(customer_id, account_id):
                    (customer_id, account_id))
     data = cursor.fetchall()[0]
     return data[0],data[1],data[2]
+
+def fill_transactions(from_account_id, to_account_id, amount):
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute('''
+    insert into transactions(from_account_id, to_account_id, amount) values(%s,%s,%s)''',
+                   (from_account_id, to_account_id, amount))
+    connection.commit()
+    connection.close()
+    cursor.close()
+
+def get_balance(account_id):
+    try:
+        connection = get_connection()
+        cursor = connection.cursor()
+        cursor.execute('''
+        select balance from account where id = %s''',(account_id,))
+        connection.commit()
+        data = cursor.fetchone()
+        return data[0]
+    finally:
+        connection.close()
+        cursor.close()
