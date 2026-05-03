@@ -41,25 +41,35 @@ def add_card(card_number, status, account_id):
         connection.close()
 
 def change_balance(card_number, amount, user_id):
+    connection = None
+    cursor = None
     try:
         connection = get_connection()
         cursor = connection.cursor()
         cursor.execute('''
-        update account
-        set balance = balance - %s
-        where id = %s
+            update account
+            set balance = balance - %s
+            where id = %s and balance >= %s
         ''', (amount, user_id))
         cursor.execute('''
-        update account a
-        set balance = balance + %s
-        from card c
-        where c.account_id = a.id and card_number = %s returning a.id''',(amount, card_number))
-        connection.commit()
+            update account a
+            set balance = balance + %s
+            from card c
+            where c.account_id = a.id and card_number = %s
+            returning a.id
+        ''', (amount, card_number))
         data = cursor.fetchone()
+        connection.commit()
         return data[0]
+    except Exception as e:
+        if connection:
+            connection.rollback()
+        raise  ValueError('Transaction failed!')
     finally:
-        connection.close()
-        cursor.close()
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
 
 def fill_balance(amount, user_id):
     connection = get_connection()
